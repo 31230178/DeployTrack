@@ -1,193 +1,127 @@
-# DeployTrack – Software Deployment & Release Management System
+# DeployTrack
 
-DeployTrack is a MERN-stack application for managing software projects, recording deployment activity, tracking release status and reporting deployment-related issues.
+A full-stack MERN application built to help small teams manage software projects, track deployments across environments, and monitor release issues in one place.
 
-> **Assessment note:** DeployTrack records and tracks deployment information. It does not execute real cloud deployments or connect to a CI/CD provider.
+**Author:** Samiksha Pawar (`31230178@vupune.ac.in`)  
+**Repository:** https://github.com/31230178/DeployTrack
+
+---
 
 ## Features
 
-- User registration and login with JWT authentication and bcrypt password hashing.
-- User-owned project management (create, read, update and delete).
-- Deployment records with project, version, environment, notes and status.
-- Deployment status updates: Pending, In Progress, Successful and Failed.
-- Issue reporting with priority and resolution status.
-- Dashboard statistics calculated from MongoDB data.
-- Search and status filtering in the frontend.
-- API validation, authentication middleware, rate limiting and centralized error handling.
-- Responsive interface for desktop and mobile screens.
+- **User Authentication:** Register and sign in securely using JWT-based authentication.
+- **Workspace Overview:** Quick stats showing total projects, deployments, successful/failed counts, recent deployments, and open issues.
+- **Project Management:** Create, view, and manage projects in your workspace.
+- **Deployment Tracking:** Log new deployments with version numbers, target environments (Development, Staging, Production), and status tracking (Pending, In Progress, Success, Failed).
+- **Issue Tracking:** Report and review release-related issues linked to deployments.
 
-## Technology stack
+## Tech Stack
 
-- Frontend: React 18, Vite, React Router, Axios, Lucide React, CSS.
-- Backend: Node.js, Express.js.
-- Database: MongoDB with Mongoose.
-- Authentication: JSON Web Tokens and bcrypt.
-- API testing: Postman (recommended).
+- **Frontend:** React.js (Vite), React Router, Axios, custom CSS
+- **Backend:** Node.js, Express.js, JWT, bcryptjs, CORS
+- **Database:** MongoDB Atlas with Mongoose
 
-## Architecture
+## Project Structure
 
 ```text
-Browser (React + Vite)
-        |
-        | HTTP / JSON (Axios)
-        v
-Express REST API (Node.js)
-        |
-        | Mongoose
-        v
-MongoDB
+DeployTrack/
+├── backend/
+│   ├── config/          # MongoDB connection setup (db.js)
+│   ├── middleware/      # Auth verification & error handling
+│   ├── models/          # Mongoose schemas (User, Project, Deployment, Issue)
+│   ├── routes/          # Express API routes
+│   ├── .env.example     # Environment variable template
+│   ├── package.json
+│   └── server.js        # Entry point for Express server
+├── frontend/
+│   ├── src/
+│   │   ├── components/  # Reusable UI components
+│   │   ├── pages/       # Auth, Dashboard, Projects, Deployments, Issues
+│   │   ├── api.js       # Axios instance & API helpers
+│   │   ├── App.jsx
+│   │   ├── main.jsx
+│   │   └── styles.css
+│   ├── .env.example
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+├── screenshots/         # Add your login.png and dashboard.png here
+├── .gitignore
+├── package.json         # Root scripts using concurrently
+└── README.md
 ```
 
-The backend is organized into routes, models, middleware and configuration. The frontend is organized into pages, shared UI components and an API service.
+## Setup & Running Locally
 
-## Requirements
+### 1. Clone the repository
+```bash
+git clone https://github.com/31230178/DeployTrack.git
+cd DeployTrack
+```
 
-- Node.js 20 or later (Node.js 20 LTS recommended).
-- npm.
-- MongoDB Atlas account or a local MongoDB server.
+### 2. Install dependencies
+```bash
+npm install
+npm install --prefix backend
+npm install --prefix frontend
+```
 
-## Installation and execution
-
-### 1. Extract the project
-
-Open a terminal in the extracted `DeployTrack` folder.
-
-### 2. Configure MongoDB and backend environment
-
-Copy `backend/.env.example` to `backend/.env` and update:
-
+### 3. Configure environment variables
+Create `backend/.env` based on `backend/.env.example`:
 ```env
 PORT=5000
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=replace_with_a_long_random_secret
+MONGODB_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_jwt_secret_key
 CLIENT_URL=http://localhost:5173
 ```
 
-For MongoDB Atlas, create a database user, allow your current IP address in Network Access, and copy the connection string. Replace the username and password placeholders. Do not commit `.env` files or database credentials.
-
-### 3. Configure frontend environment (optional)
-
-Copy `frontend/.env.example` to `frontend/.env`. The default API URL is `http://localhost:5000/api`.
-
-### 4. Install dependencies
-
-From the root project folder:
-
-```bash
-npm install
-npm run install:all
+Create `frontend/.env` based on `frontend/.env.example`:
+```env
+VITE_API_URL=http://localhost:5000/api
 ```
 
-### 5. Start the application
-
+### 4. Run the application
+From the root `DeployTrack` folder, run:
 ```bash
 npm run dev
 ```
+This starts both servers together:
+- **Frontend:** `http://localhost:5173`
+- **Backend API:** `http://localhost:5000`
 
-Open `http://localhost:5173`.
+## Screenshots
 
-The backend runs at `http://localhost:5000`. Check `http://localhost:5000/api/health` to verify the API is running.
+*(Add your screenshots into a `screenshots/` folder in the repo root and name them `login.png` and `dashboard.png`.)*
 
-### Run separately
+- Login Page: `screenshots/login.png`
+- Workspace Dashboard: `screenshots/dashboard.png`
 
-```bash
-npm run dev --prefix backend
-npm run dev --prefix frontend
-```
+## Testing & Bugs Fixed
 
-## First use
+During local testing, I tested registration, login, project creation, deployment logging, and dashboard aggregation against MongoDB Atlas. Key issues encountered and fixed:
 
-1. Register an account from the registration page.
-2. Sign in to open your workspace.
-3. Create a project.
-4. Create a deployment associated with that project.
-5. Change its status from the Deployments page.
-6. Report an issue against a deployment and update its status.
-7. Return to the dashboard to see updated counts.
+1. **MongoDB Atlas authentication failure (`bad auth`)**
+   - *Cause:* The backend crashed on startup because the database username in `backend/.env` (`31230178_db_user`) did not match the actual MongoDB Atlas user (`31230178_db_samiksha`), which caused `ERR_CONNECTION_REFUSED` on the frontend.
+   - *Fix:* Verified the user under Atlas Database Access, corrected `MONGODB_URI`, and restarted the server.
+2. **CORS preflight error on local network URL**
+   - *Cause:* Accessing the frontend at `http://192.168.29.254:5173` was blocked by CORS because `CLIENT_URL` only allowed `http://localhost:5173`.
+   - *Fix:* Tested on `http://localhost:5173` matching `CLIENT_URL` and verified API requests succeeded.
+3. **Port conflicts from multiple terminals**
+   - *Cause:* Running multiple `npm run dev` instances bumped Vite from port `5173` to `5174`/`5175`.
+   - *Fix:* Cleaned up extra processes and ran both backend and frontend from a single terminal using `concurrently`.
 
-## API overview
+## Known Limitations
 
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/auth/register` | Register |
-| POST | `/api/auth/login` | Login |
-| GET | `/api/auth/me` | Current user |
-| GET, POST | `/api/projects` | List / create projects |
-| PUT, DELETE | `/api/projects/:id` | Update / delete project |
-| GET, POST | `/api/deployments` | List / create deployments |
-| PUT, DELETE | `/api/deployments/:id` | Update / delete deployment |
-| GET, POST | `/api/issues` | List / create issues |
-| PUT, DELETE | `/api/issues/:id` | Update / delete issue |
-| GET | `/api/dashboard` | Dashboard statistics |
-| GET | `/api/health` | API health check |
+- Deployment status updates are manual (no direct CI/CD webhook integration yet).
+- No email notifications or password-reset flow implemented yet.
+- CORS defaults to a single `CLIENT_URL` origin in `.env` for local development.
 
-All project, deployment, issue and dashboard endpoints require an `Authorization: Bearer <token>` header.
+## AI Development Experience (Code0)
 
-## Testing checklist
+I used the **Code0 VS Code Extension** to assist with development and debugging while independently verifying every change locally:
 
-Run the app and verify each workflow manually. Use Postman for direct API testing.
-
-- [ ] Register with valid details.
-- [ ] Attempt registration with an existing email.
-- [ ] Log in with a wrong password and verify the error.
-- [ ] Log in successfully and open a protected page.
-- [ ] Create, edit and delete a project.
-- [ ] Create a deployment and update its status.
-- [ ] Filter deployments by status.
-- [ ] Report an issue and change its status.
-- [ ] Verify dashboard counts update after creating records.
-- [ ] Verify one user's records are not visible to another user.
-- [ ] Verify API requests without a token return HTTP 401.
-
-## Screenshots / demonstration
-
-After running the application, capture your own screenshots and add them to a `screenshots/` folder. Suggested screenshots:
-- Login / registration.
-- Dashboard with sample records.
-- Project list.
-- Deployment list and status update.
-- Issue management.
-
-Add images here, for example:
-
-```md
-![DeployTrack dashboard](screenshots/dashboard.png)
-```
-
-You may record a short screen demonstration and add its public link here.
-
-## Code0 usage experience (required by assessment)
-
-The assessment requires the Code0 VS Code extension. Install it from:
-https://marketplace.visualstudio.com/items?itemName=frigga.code0
-
-**Important:** Complete this section with your actual Code0 interactions. Do not claim that Code0 was used for an activity unless you used it and verified the result.
-
-Record 3–5 real activities using this format:
-
-| Development activity | What I asked Code0 / how it helped | What I independently verified | Final outcome |
-|---|---|---|---|
-| [Activity 1] | [Actual prompt and suggestion] | [Your test] | [Actual result] |
-| [Activity 2] | [Actual prompt and suggestion] | [Your test] | [Actual result] |
-| [Activity 3] | [Actual prompt and suggestion] | [Your test] | [Actual result] |
-
-Possible activities to document after performing them: React component creation, Express API implementation, Mongoose schema review, authentication validation, and debugging an actual error. Keep brief notes or screenshots of your real Code0 usage.
-
-## Known limitations
-
-- Deployment records are simulated; the application does not run real deployment pipelines.
-- There is no role-based access control or team collaboration in this version.
-- Password reset and email verification are not implemented.
-- Automated test suites are not included; use the checklist and Postman to verify workflows.
-- The app requires a configured and reachable MongoDB instance.
-
-## Security notes
-
-- Never commit `.env` files, MongoDB credentials or JWT secrets.
-- Use a unique, long JWT secret in the deployed environment.
-- Configure production CORS to allow only your deployed frontend domain.
-- For a production deployment, consider secure, httpOnly cookies, automated tests, audit logging and stricter input validation.
-
-## License
-
-For assessment and educational use.
+1. **Project Structure Setup:** Used Code0 to organize the `backend/` and `frontend/` folders cleanly (models, routes, middleware, pages). Verified by running `npm run dev` and checking that all routes loaded without errors.
+2. **API & Authentication Flow:** Used Code0 to help structure JWT auth routes (`/api/auth/register`, `/api/auth/login`) and protected middleware. Verified by testing login/register flows and confirming unauthorized requests are rejected.
+3. **Debugging MongoDB Connection (`bad auth`):** Used Code0 to trace the backend crash that showed up as `ERR_CONNECTION_REFUSED` in the browser. Independently checked MongoDB Atlas Database Access, fixed the username mismatch, and confirmed the API responded on port `5000`.
+4. **Resolving CORS Issues:** Used Code0 to interpret the browser CORS preflight error when accessing the app via local IP vs `localhost`. Verified the fix by logging in at `http://localhost:5173/login`.
+5. **UI & Dashboard Verification:** Used Code0 while refining the React dashboard and deployment pages. Tested end-to-end by creating a project (`Job Management Application`) and logging a deployment (`v1.0.0`, Development, Pending), confirming the dashboard metrics updated from MongoDB.
