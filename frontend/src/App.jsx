@@ -53,7 +53,13 @@ function ProtectedLayout({ user, onLogout }) {
 }
 
 export default function App() {
-  const [user, setUser] = useState(readUser);
+  const [user, setUser] = useState(null);
+
+useEffect(() => {
+  localStorage.removeItem("deploytrack_token");
+  localStorage.removeItem("deploytrack_user");
+  setUser(null);
+}, []);
   const [checking, setChecking] = useState(Boolean(localStorage.getItem("deploytrack_token")));
   const navigate = useNavigate();
 
